@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSwap Network - Swap Skills, Grow Together</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .glass-header {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .skill-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .skill-card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 transition-all duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Logo -->
+            <a href="javascript:void(0)" onclick="switchView('marketplace')" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-indigo-200 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-800 bg-clip-text text-transparent">
+                    Skill<span class="text-indigo-600">Swap</span>
+                </span>
+            </a>
+
+            <!-- Search Bar in Header -->
+            <div class="hidden md:flex items-center flex-1 max-w-md mx-6">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="headerSearchInput" placeholder="Search skills, topics, or language..." 
+                        class="w-full pl-10 pr-4 py-2 bg-slate-100/80 border border-slate-200 rounded-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                </div>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="hidden lg:flex items-center gap-8 font-semibold text-sm text-slate-600">
+                <a href="javascript:void(0)" onclick="switchView('marketplace')" class="hover:text-indigo-600 transition-colors">Browse Swaps</a>
+                <a href="#how-it-works" onclick="switchView('marketplace')" class="hover:text-indigo-600 transition-colors">How It Works</a>
+            </nav>
+
+            <!-- Actions & User Profile Header -->
+            <div class="flex items-center gap-3">
+                <button onclick="handlePostSkillClick()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-full font-semibold text-sm shadow-md shadow-indigo-200 hover:shadow-lg hover:shadow-indigo-300 transition-all transform active:scale-95">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>Post a Skill</span>
+                </button>
+
+                <!-- Guest State (Logged Out) -->
+                <div id="guestNavState" class="flex items-center gap-2">
+                    <button onclick="openAuthModal('login')" class="text-sm font-bold text-slate-700 hover:text-indigo-600 px-3 py-2 transition-colors">Login</button>
+                    <button onclick="openAuthModal('signup')" class="text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-full transition-colors">Sign Up</button>
+                </div>
+
+                <!-- Auth State (Logged In) -->
+                <div id="userNavState" class="hidden relative">
+                    <button onclick="toggleUserDropdown()" class="flex items-center gap-2 pl-2 border-l border-slate-200 focus:outline-none">
+                        <img id="navUserAvatar" src="" alt="User Avatar" class="w-10 h-10 rounded-full object-cover border-2 border-indigo-100">
+                        <span id="navUserName" class="hidden sm:inline-block font-semibold text-sm text-slate-800 max-w-[100px] truncate">User</span>
+                        <i class="fa-solid fa-chevron-down text-2xs text-slate-400"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
+                        <a href="javascript:void(0)" onclick="switchView('profile')" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+                            <i class="fa-regular fa-user text-sm"></i>
+                            <span>My Profile</span>
+                        </a>
+                        <a href="javascript:void(0)" onclick="switchView('profile', 'requests')" class="flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-regular fa-bell text-sm"></i>
+                                <span>Swap Requests</span>
+                            </div>
+                            <span id="navRequestBadge" class="bg-indigo-600 text-white text-2xs px-2 py-0.5 rounded-full font-bold">0</span>
+                        </a>
+                        <div class="my-1 border-t border-slate-100"></div>
+                        <button onclick="logoutUser()" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- Notification Toast -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMsg">Notification message</span>
+        </div>
+
+        <!-- VIEW 1: MARKETPLACE & HERO SECTION -->
+        <div id="marketplaceView" class="block">
+            <!-- Hero Section -->
+            <section class="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden bg-gradient-to-b from-indigo-50/70 via-white to-slate-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="text-center max-w-3xl mx-auto">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-100/80 text-indigo-700 font-semibold text-xs tracking-wide uppercase mb-6 border border-indigo-200">
+                            <i class="fa-solid fa-sparkles"></i> 100% Free Peer Skill Exchange Network
+                        </span>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                            Swap Skills, <span class="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Grow Together</span>
+                        </h1>
+                        <p class="mt-5 text-lg sm:text-xl text-slate-600 leading-relaxed">
+                            Teach what you excel at, learn what you love. No money involved—just knowledge exchange.
+                        </p>
+
+                        <!-- Hero Search & Filter Box -->
+                        <div class="mt-8 p-3 bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200 flex flex-col sm:flex-row items-center gap-3">
+                            <div class="relative flex-1 w-full">
+                                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="heroSearchInput" placeholder="What skill do you want to learn? (e.g. Guitar, Python)" 
+                                    class="w-full pl-11 pr-4 py-3 bg-transparent text-slate-800 placeholder-slate-400 text-sm focus:outline-none">
+                            </div>
+                            <div class="w-full sm:w-auto h-px sm:h-8 bg-slate-200 sm:block hidden"></div>
+                            <div class="w-full sm:w-auto flex items-center gap-2">
+                                <select id="categoryFilter" class="w-full sm:w-44 py-3 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="All">All Categories</option>
+                                    <option value="Tech & Coding">Tech & Coding</option>
+                                    <option value="Music & Arts">Music & Arts</option>
+                                    <option value="Languages">Languages</option>
+                                    <option value="Fitness & Wellness">Fitness & Wellness</option>
+                                    <option value="Business & Design">Business & Design</option>
+                                    <option value="Lifestyle & Cooking">Lifestyle & Cooking</option>
+                                </select>
+                                <button onclick="applyFilters()" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
+                                    <span>Find Swap</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Tags -->
+                        <div class="mt-5 flex flex-wrap justify-center items-center gap-2 text-xs text-slate-500">
+                            <span class="font-medium text-slate-400">Popular:</span>
+                            <button onclick="quickSearch('Web Dev')" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 transition-colors">Web Dev</button>
+                            <button onclick="quickSearch('Spanish')" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 transition-colors">Spanish</button>
+                            <button onclick="quickSearch('Guitar')" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 transition-colors">Guitar</button>
+                            <button onclick="quickSearch('UI/UX Design')" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 transition-colors">UI/UX Design</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How It Works Section -->
+            <section id="how-it-works" class="py-16 bg-white border-y border-slate-200/80">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-12">
+                        <h2 class="text-3xl font-bold text-slate-900">How SkillSwap Works</h2>
+                        <p class="mt-2 text-slate-600 text-sm sm:text-base">Trading skills is simple, fun, and completely free of cash transactions.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center relative group hover:bg-indigo-50/50 transition-colors">
+                            <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:scale-110 transition-transform">1</div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Offer a Skill</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">List what you are good at—programming, music, language, or photography.</p>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center relative group hover:bg-indigo-50/50 transition-colors">
+                            <div class="w-14 h-14 bg-violet-100 text-violet-600 rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:scale-110 transition-transform">2</div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Find Your Match</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">Browse community members who offer what you want to learn in return.</p>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center relative group hover:bg-indigo-50/50 transition-colors">
+                            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:scale-110 transition-transform">3</div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Connect & Swap</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">Send a proposal, chat, and schedule live 1-on-1 online or local sessions.</p>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center relative group hover:bg-indigo-50/50 transition-colors">
+                            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:scale-110 transition-transform">4</div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Rate & Review</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">Leave feedback after learning sessions to build trust and community reputation.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Skill Feed Section -->
+            <section id="marketplace" class="py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Explore Available Swaps</h2>
+                            <p class="text-slate-600 text-sm mt-1">Connect with mentors and learners in real-time</p>
+                        </div>
+
+                        <!-- Mode Switcher Tabs -->
+                        <div class="flex items-center p-1 bg-slate-200/70 rounded-xl text-xs sm:text-sm font-semibold self-start md:self-auto">
+                            <button onclick="filterMode('All')" id="tab-All" class="px-4 py-2 rounded-lg bg-white text-slate-900 shadow-sm transition-all">All Listings</button>
+                            <button onclick="filterMode('Online')" id="tab-Online" class="px-4 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all">Online Only</button>
+                            <button onclick="filterMode('Local')" id="tab-Local" class="px-4 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all">In-Person / Local</button>
+                        </div>
+                    </div>
+
+                    <!-- Cards Grid -->
+                    <div id="skillsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                    <!-- No Results Box -->
+                    <div id="noResults" class="hidden py-16 text-center">
+                        <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">No matching skill swaps found</h3>
+                        <p class="text-slate-500 text-sm mt-1">Try resetting your filters or post a new swap request!</p>
+                        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition-colors">
+                            Reset Filters
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW 2: LOGGED-IN PROFILE PAGE -->
+        <div id="profileView" class="hidden py-10 bg-slate-50 min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- User Profile Header Card -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm mb-8">
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                        <img id="profileUserAvatar" src="" alt="Profile Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-indigo-100 shadow-md">
+                        <div class="flex-1 text-center sm:text-left">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <h1 id="profileUserName" class="text-2xl sm:text-3xl font-extrabold text-slate-900">User Name</h1>
+                                    <p id="profileUserTagline" class="text-sm font-medium text-indigo-600 mt-1">Skill Swap Enthusiast</p>
+                                </div>
+                                <button onclick="switchProfileTab('settings')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-colors self-center sm:self-auto flex items-center gap-2">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <span>Edit Profile</span>
+                                </button>
+                            </div>
+
+                            <p id="profileUserBio" class="mt-3 text-slate-600 text-xs sm:text-sm leading-relaxed max-w-3xl">
+                                Welcome to my skill swap page! I love sharing knowledge and learning new things.
+                            </p>
+
+                            <!-- Profile Stats Bar -->
+                            <div class="mt-6 flex flex-wrap justify-center sm:justify-start gap-6 border-t border-slate-100 pt-4 text-xs">
+                                <div>
+                                    <span class="text-slate-400 block font-medium">Rating</span>
+                                    <span class="text-slate-900 font-bold text-sm flex items-center gap-1 mt-0.5">
+                                        <i class="fa-solid fa-star text-amber-400"></i>
+                                        <span id="profileUserRating">5.0</span>
+                                    </span>
+                                </div>
+                                <div class="w-px h-8 bg-slate-100 hidden sm:block"></div>
+                                <div>
+                                    <span class="text-slate-400 block font-medium">Swaps Completed</span>
+                                    <span id="profileUserSwapsDone" class="text-slate-900 font-bold text-sm mt-0.5 block">12</span>
+                                </div>
+                                <div class="w-px h-8 bg-slate-100 hidden sm:block"></div>
+                                <div>
+                                    <span class="text-slate-400 block font-medium">Member Since</span>
+                                    <span class="text-slate-900 font-bold text-sm mt-0.5 block">Sep 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Dashboard Tabs -->
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="border-b border-slate-200 bg-slate-50/50 px-6 pt-4 flex gap-6 overflow-x-auto">
+                        <button onclick="switchProfileTab('my-skills')" id="pTab-my-skills" class="pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition-all whitespace-nowrap flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i> My Listed Skills
+                        </button>
+                        <button onclick="switchProfileTab('requests')" id="pTab-requests" class="pb-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all whitespace-nowrap flex items-center gap-2">
+                            <i class="fa-regular fa-envelope"></i> Received Requests
+                            <span id="profileReqBadge" class="bg-indigo-600 text-white text-2xs px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                        <button onclick="switchProfileTab('sent')" id="pTab-sent" class="pb-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all whitespace-nowrap flex items-center gap-2">
+                            <i class="fa-regular fa-paper-plane"></i> Sent Requests
+                        </button>
+                        <button onclick="switchProfileTab('settings')" id="pTab-settings" class="pb-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all whitespace-nowrap flex items-center gap-2">
+                            <i class="fa-solid fa-gear"></i> Settings
+                        </button>
+                    </div>
+
+                    <!-- TAB CONTENT PANELS -->
+                    <div class="p-6 sm:p-8">
+                        <!-- Panel 1: My Listed Skills -->
+                        <div id="pPanel-my-skills" class="block space-y-6">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base font-bold text-slate-900">Your Active Swap Listings</h3>
+                                <button onclick="openPostModal()" class="px-3.5 py-2 bg-indigo-600 text-white font-semibold rounded-xl text-xs hover:bg-indigo-700 transition-colors flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Post New
+                                </button>
+                            </div>
+                            <div id="userSkillsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        </div>
+
+                        <!-- Panel 2: Received Swap Requests -->
+                        <div id="pPanel-requests" class="hidden space-y-4">
+                            <h3 class="text-base font-bold text-slate-900 mb-2">Pending Swap Offers from Community</h3>
+                            <div id="receivedRequestsList" class="space-y-3"></div>
+                        </div>
+
+                        <!-- Panel 3: Sent Requests -->
+                        <div id="pPanel-sent" class="hidden space-y-4">
+                            <h3 class="text-base font-bold text-slate-900 mb-2">Requests You Have Sent</h3>
+                            <div id="sentRequestsList" class="space-y-3"></div>
+                        </div>
+
+                        <!-- Panel 4: Edit Profile Settings -->
+                        <div id="pPanel-settings" class="hidden max-w-2xl">
+                            <h3 class="text-base font-bold text-slate-900 mb-4">Edit Profile Information</h3>
+                            <form onsubmit="handleUpdateProfile(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
+                                    <input type="text" id="editName" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Tagline / Title</label>
+                                    <input type="text" id="editTagline" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Bio</label>
+                                    <textarea id="editBio" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                                </div>
+                                <button type="submit" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-xs font-bold hover:bg-indigo-700 transition-colors">
+                                    Save Profile Changes
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold">
+                            <i class="fa-solid fa-arrows-rotate text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold text-white tracking-tight">Skill<span class="text-indigo-400">Swap</span></span>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-400">
+                        Peer-to-peer skill exchange platform empowering continuous learning through mutual teaching.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white text-sm font-semibold mb-4">Platform</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="javascript:void(0)" onclick="switchView('marketplace')" class="hover:text-white">Browse Skills</a></li>
+                        <li><a href="#how-it-works" onclick="switchView('marketplace')" class="hover:text-white">How It Works</a></li>
+                        <li><a href="javascript:void(0)" class="hover:text-white">Community Rules</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white text-sm font-semibold mb-4">Categories</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="javascript:void(0)" onclick="quickSearch('Coding')" class="hover:text-white">Coding & Tech</a></li>
+                        <li><a href="javascript:void(0)" onclick="quickSearch('Languages')" class="hover:text-white">Languages</a></li>
+                        <li><a href="javascript:void(0)" onclick="quickSearch('Music')" class="hover:text-white">Music & Arts</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white text-sm font-semibold mb-4">Newsletter</h4>
+                    <p class="text-xs text-slate-400 mb-3">Get weekly top recommended skill swaps.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Enter email" class="bg-slate-800 border border-slate-700 text-xs text-white rounded-l-lg px-3 py-2 focus:outline-none w-full">
+                        <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-2 rounded-r-lg font-semibold">Join</button>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-800 text-xs flex justify-between items-center text-slate-500">
+                <p>&copy; 2026 SkillSwap Network. All rights reserved.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-white"><i class="fa-brands fa-twitter text-sm"></i></a>
+                    <a href="#" class="hover:text-white"><i class="fa-brands fa-github text-sm"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: AUTHENTICATION (LOGIN / SIGNUP) -->
+    <div id="authModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                <div>
+                    <h3 id="authModalTitle" class="text-xl font-bold text-slate-900">Welcome Back</h3>
+                    <p id="authModalSub" class="text-xs text-slate-500 mt-1">Log in to start swapping skills.</p>
+                </div>
+                <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="signupNameField" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
+                    <input type="text" id="authName" placeholder="e.g. Rahul Sharma" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Email Address</label>
+                    <input type="email" id="authEmail" required placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
+                    <input type="password" id="authPassword" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-md shadow-indigo-200 transition-all mt-2">
+                    Login
+                </button>
+            </form>
+
+            <div class="mt-6 text-center pt-4 border-t border-slate-100 text-xs">
+                <span id="authToggleText" class="text-slate-500">Don't have an account?</span>
+                <button onclick="toggleAuthMode()" id="authToggleBtn" class="text-indigo-600 font-bold ml-1 hover:underline">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: POST A SKILL SWAP -->
+    <div id="postModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Post a Skill Swap Request</h3>
+                    <p class="text-xs text-slate-500 mt-1">Offer a skill you know, and ask for what you wish to learn.</p>
+                </div>
+                <button onclick="closePostModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="postSkillForm" onsubmit="handlePostSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Skill You Can Teach</label>
+                        <input type="text" id="postTeaches" required placeholder="e.g. Python Programming" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Skill You Want to Learn</label>
+                        <input type="text" id="postWants" required placeholder="e.g. Acoustic Guitar" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Category</label>
+                        <select id="postCategory" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Tech & Coding">Tech & Coding</option>
+                            <option value="Music & Arts">Music & Arts</option>
+                            <option value="Languages">Languages</option>
+                            <option value="Fitness & Wellness">Fitness & Wellness</option>
+                            <option value="Business & Design">Business & Design</option>
+                            <option value="Lifestyle & Cooking">Lifestyle & Cooking</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Location Type</label>
+                        <select id="postLocation" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Online">Online (Zoom/Meet)</option>
+                            <option value="Local">In-Person / Local</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Availability</label>
+                    <input type="text" id="postAvailability" required placeholder="e.g. Weekends, 2 hrs/week" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Short Description</label>
+                    <textarea id="postBio" rows="3" placeholder="Explain your experience level and how you like to exchange knowledge..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="closePostModal()" class="flex-1 px-4 py-3 border border-slate-200 text-slate-600 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-3 bg-indigo-600 text-white rounded-xl font-semibold text-sm hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-200">Publish Listing</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DRAWER: REQUEST SWAP & CHAT -->
+    <div id="chatDrawer" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden justify-end">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col justify-between">
+            <!-- Header -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img id="chatUserAvatar" src="" class="w-10 h-10 rounded-full object-cover border border-slate-200">
+                    <div>
+                        <h4 id="chatUserName" class="font-bold text-slate-900 text-sm">User Name</h4>
+                        <p id="chatUserSwap" class="text-xs text-indigo-600 font-medium">Teaches: Skill</p>
+                    </div>
+                </div>
+                <button onclick="closeChatDrawer()" class="w-8 h-8 rounded-full hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Chat Body -->
+            <div id="chatMessages" class="p-4 flex-1 overflow-y-auto space-y-3 text-xs sm:text-sm chat-scroll"></div>
+
+            <!-- Chat Form -->
+            <div class="p-4 border-t border-slate-200 bg-white">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="chatInput" placeholder="Send a message proposal..." class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button onclick="sendChatMessage()" class="bg-indigo-600 hover:bg-indigo-700 text-white w-10 h-10 rounded-xl flex items-center justify-center transition-colors shadow-md shadow-indigo-100">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data State
+        let currentUser = null; // null = Logged Out
+        let isAuthModeLogin = true;
+
+        let initialSwaps = [
+            {
+                id: 1,
+                userId: "u1",
+                name: "Aarav Patel",
+                avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80",
+                teaches: "Python & Data Science",
+                wants: "Spanish Language",
+                category: "Tech & Coding",
+                location: "Online",
+                rating: "4.9",
+                reviewsCount: 18,
+                availability: "Weekends (2-3 hrs)",
+                bio: "Data analyst with 4+ years of Python experience. Excited to learn conversational Spanish!"
+            },
+            {
+                id: 2,
+                userId: "u2",
+                name: "Sophia Chen",
+                avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+                teaches: "Acoustic Guitar",
+                wants: "UI/UX Design",
+                category: "Music & Arts",
+                location: "Online",
+                rating: "5.0",
+                reviewsCount: 24,
+                availability: "Weekday Evenings",
+                bio: "Music teacher for 5 years. Looking to swap lessons for beginner Figma & UI design tricks."
+            },
+            {
+                id: 3,
+                userId: "u3",
+                name: "Marcus Vance",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+                teaches: "Fitness & Calisthenics",
+                wants: "Web Development",
+                category: "Fitness & Wellness",
+                location: "Local",
+                rating: "4.8",
+                reviewsCount: 12,
+                availability: "Mornings (7-9 AM)",
+                bio: "Personal trainer wanting to build my own portfolio website in HTML/CSS/React."
+            },
+            {
+                id: 4,
+                userId: "u4",
+                name: "Priya Nair",
+                avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+                teaches: "Graphic Design & Canva",
+                wants: "Digital Marketing",
+                category: "Business & Design",
+                location: "Online",
+                rating: "4.9",
+                reviewsCount: 31,
+                availability: "Flexible hours",
+                bio: "Freelance brand designer. Wanting to learn social media strategy & SEO in exchange."
+            }
+        ];
+
+        let swapRequests = [
+            {
+                id: 101,
+                fromUser: "Sophia Chen",
+                fromAvatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+                offeredSkill: "Acoustic Guitar",
+                requestedSkill: "Python Programming",
+                status: "Pending",
+                time: "2 hours ago"
+            }
+        ];
+
+        let sentRequests = [];
+
+        let activeFilterMode = "All";
+        let activeSelectedCategory = "All";
+        let activeSearchQuery = "";
+        let currentTargetUser = null;
+
+        // UI View Switcher
+        function switchView(view, tab = 'my-skills') {
+            const m = document.getElementById('marketplaceView');
+            const p = document.getElementById('profileView');
+
+            if (view === 'profile') {
+                if (!currentUser) {
+                    showToast("Please log in to view your profile", "warning");
+                    openAuthModal('login');
+                    return;
+                }
+                m.classList.add('hidden');
+                p.classList.remove('hidden');
+                switchProfileTab(tab);
+                updateProfileDOM();
+            } else {
+                p.classList.add('hidden');
+                m.classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Render Skill Marketplace Cards
+        function renderSkillCards() {
+            const grid = document.getElementById("skillsGrid");
+            const noResults = document.getElementById("noResults");
+            grid.innerHTML = "";
+
+            const filteredSwaps = initialSwaps.filter(swap => {
+                const matchesMode = (activeFilterMode === "All") || (swap.location === activeFilterMode);
+                const matchesCategory = (activeSelectedCategory === "All") || (swap.category === activeSelectedCategory);
+                const q = activeSearchQuery.toLowerCase();
+                const matchesSearch = !q || 
+                    swap.teaches.toLowerCase().includes(q) || 
+                    swap.wants.toLowerCase().includes(q) || 
+                    swap.name.toLowerCase().includes(q) ||
+                    swap.category.toLowerCase().includes(q);
+
+                return matchesMode && matchesCategory && matchesSearch;
+            });
+
+            if (filteredSwaps.length === 0) {
+                noResults.classList.remove("hidden");
+            } else {
+                noResults.classList.add("hidden");
+                filteredSwaps.forEach(swap => {
+                    const isOwnPost = currentUser && swap.userId === currentUser.id;
+                    const cardHTML = `
+                        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col justify-between skill-card-hover relative">
+                            <div>
+                                <div class="flex items-center justify-between gap-3 mb-4">
+                                    <div class="flex items-center gap-3">
+                                        <img src="${swap.avatar}" alt="${swap.name}" class="w-12 h-12 rounded-full object-cover border border-slate-100">
+                                        <div>
+                                            <h3 class="font-bold text-slate-900 text-base">${swap.name} ${isOwnPost ? '<span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium ml-1">You</span>' : ''}</h3>
+                                            <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                                                <span class="inline-block w-2 h-2 rounded-full ${swap.location === 'Online' ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                                                <span>${swap.location}</span>
+                                                <span>•</span>
+                                                <i class="fa-solid fa-star text-amber-400 text-2xs"></i>
+                                                <span class="font-semibold text-slate-700">${swap.rating}</span>
+                                                <span>(${swap.reviewsCount})</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-md text-2xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-600">
+                                        ${swap.category}
+                                    </span>
+                                </div>
+
+                                <p class="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed">${swap.bio}</p>
+
+                                <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-2 mb-4">
+                                    <div class="flex items-start gap-2">
+                                        <span class="text-2xs font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">Teaches</span>
+                                        <span class="text-xs font-semibold text-slate-800">${swap.teaches}</span>
+                                    </div>
+                                    <div class="flex items-start gap-2 pt-1 border-t border-slate-200/60">
+                                        <span class="text-2xs font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 shrink-0">Wants</span>
+                                        <span class="text-xs font-semibold text-slate-800">${swap.wants}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <div class="flex items-center justify-between text-2xs text-slate-500 mb-3">
+                                    <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i> ${swap.availability}</span>
+                                </div>
+                                <button onclick="handleRequestSwap(${swap.id})" class="w-full ${isOwnPost ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-900 hover:bg-indigo-600 text-white'} font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors flex items-center justify-center gap-2">
+                                    <i class="fa-regular fa-comments"></i>
+                                    <span>${isOwnPost ? 'Your Listing' : 'Request Swap'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.innerHTML += cardHTML;
+                });
+            }
+        }
+
+        // Filter Handlers
+        function filterMode(mode) {
+            activeFilterMode = mode;
+            ['All', 'Online', 'Local'].forEach(m => {
+                const btn = document.getElementById(`tab-${m}`);
+                btn.className = (m === mode) ? "px-4 py-2 rounded-lg bg-white text-slate-900 shadow-sm transition-all" : "px-4 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+            });
+            renderSkillCards();
+        }
+
+        document.getElementById('heroSearchInput').addEventListener('input', (e) => {
+            activeSearchQuery = e.target.value;
+            renderSkillCards();
+        });
+
+        document.getElementById('headerSearchInput').addEventListener('input', (e) => {
+            activeSearchQuery = e.target.value;
+            document.getElementById('heroSearchInput').value = e.target.value;
+            renderSkillCards();
+        });
+
+        document.getElementById('categoryFilter').addEventListener('change', (e) => {
+            activeSelectedCategory = e.target.value;
+            renderSkillCards();
+        });
+
+        function applyFilters() {
+            renderSkillCards();
+            document.getElementById('marketplace').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function quickSearch(tag) {
+            activeSearchQuery = tag;
+            document.getElementById('heroSearchInput').value = tag;
+            renderSkillCards();
+            document.getElementById('marketplace').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetFilters() {
+            activeSearchQuery = "";
+            activeSelectedCategory = "All";
+            activeFilterMode = "All";
+            document.getElementById('heroSearchInput').value = "";
+            document.getElementById('headerSearchInput').value = "";
+            document.getElementById('categoryFilter').value = "All";
+            filterMode('All');
+        }
+
+        // Authentication Handlers
+        function openAuthModal(mode = 'login') {
+            isAuthModeLogin = (mode === 'login');
+            updateAuthModalUI();
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        function toggleAuthMode() {
+            isAuthModeLogin = !isAuthModeLogin;
+            updateAuthModalUI();
+        }
+
+        function updateAuthModalUI() {
+            document.getElementById('authModalTitle').innerText = isAuthModeLogin ? "Welcome Back" : "Create an Account";
+            document.getElementById('authModalSub').innerText = isAuthModeLogin ? "Log in to start swapping skills." : "Join our community of lifelong learners.";
+            document.getElementById('signupNameField').style.display = isAuthModeLogin ? "none" : "block";
+            document.getElementById('authSubmitBtn').innerText = isAuthModeLogin ? "Login" : "Sign Up";
+            document.getElementById('authToggleText').innerText = isAuthModeLogin ? "Don't have an account?" : "Already have an account?";
+            document.getElementById('authToggleBtn').innerText = isAuthModeLogin ? "Sign Up" : "Login";
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value;
+            const name = isAuthModeLogin ? email.split('@')[0] : document.getElementById('authName').value;
+
+            currentUser = {
+                id: "user_curr",
+                name: name || "Demo User",
+                tagline: "Skill Explorer & Mentor",
+                bio: "Enthusiastic about learning new tools and sharing my knowledge with peers.",
+                avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+                rating: "5.0",
+                swapsDone: 3
+            };
+
+            updateUserStateUI();
+            closeAuthModal();
+            showToast(`Welcome ${currentUser.name}! Logged in successfully.`);
+            renderSkillCards();
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            updateUserStateUI();
+            switchView('marketplace');
+            showToast("Logged out successfully");
+            renderSkillCards();
+        }
+
+        function updateUserStateUI() {
+            const guestNav = document.getElementById('guestNavState');
+            const userNav = document.getElementById('userNavState');
+
+            if (currentUser) {
+                guestNav.classList.add('hidden');
+                userNav.classList.remove('hidden');
+                document.getElementById('navUserAvatar').src = currentUser.avatar;
+                document.getElementById('navUserName').innerText = currentUser.name;
+            } else {
+                guestNav.classList.remove('hidden');
+                userNav.classList.add('hidden');
+            }
+            document.getElementById('userDropdown').classList.add('hidden');
+        }
+
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('hidden');
+        }
+
+        // Post Skill Logic
+        function handlePostSkillClick() {
+            if (!currentUser) {
+                showToast("Please log in to post a skill", "warning");
+                openAuthModal('login');
+                return;
+            }
+            openPostModal();
+        }
+
+        function openPostModal() {
+            document.getElementById('postModal').classList.remove('hidden');
+        }
+
+        function closePostModal() {
+            document.getElementById('postModal').classList.add('hidden');
+        }
+
+        function handlePostSubmit(e) {
+            e.preventDefault();
+            const teaches = document.getElementById('postTeaches').value;
+            const wants = document.getElementById('postWants').value;
+            const category = document.getElementById('postCategory').value;
+            const location = document.getElementById('postLocation').value;
+            const availability = document.getElementById('postAvailability').value;
+            const bio = document.getElementById('postBio').value || "Excited to trade skills!";
+
+            const newSwap = {
+                id: Date.now(),
+                userId: currentUser.id,
+                name: currentUser.name,
+                avatar: currentUser.avatar,
+                teaches: teaches,
+                wants: wants,
+                category: category,
+                location: location,
+                rating: currentUser.rating,
+                reviewsCount: 1,
+                availability: availability,
+                bio: bio
+            };
+
+            initialSwaps.unshift(newSwap);
+            renderSkillCards();
+            closePostModal();
+            document.getElementById('postSkillForm').reset();
+            showToast("Your skill swap listing is live!");
+        }
+
+        // Request Swap / Chat Drawer
+        function handleRequestSwap(swapId) {
+            if (!currentUser) {
+                showToast("Please login to request a swap", "warning");
+                openAuthModal('login');
+                return;
+            }
+            openChatDrawer(swapId);
+        }
+
+        function openChatDrawer(swapId) {
+            currentTargetUser = initialSwaps.find(s => s.id === swapId);
+            if (!currentTargetUser) return;
+
+            document.getElementById('chatUserName').innerText = currentTargetUser.name;
+            document.getElementById('chatUserSwap').innerText = `Teaches: ${currentTargetUser.teaches}`;
+            document.getElementById('chatUserAvatar').src = currentTargetUser.avatar;
+
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 text-indigo-900 leading-relaxed text-xs">
+                    <i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i>
+                    Send a swap proposal message to <strong>${currentTargetUser.name}</strong> to start trading.
+                </div>
+            `;
+
+            document.getElementById('chatDrawer').classList.remove('hidden');
+            document.getElementById('chatDrawer').classList.add('flex');
+        }
+
+        function closeChatDrawer() {
+            document.getElementById('chatDrawer').classList.add('hidden');
+            document.getElementById('chatDrawer').classList.remove('flex');
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="bg-indigo-600 text-white p-3 rounded-2xl rounded-tr-none max-w-[80%] text-xs">
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            input.value = "";
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Track request in profile sent list
+            if (currentTargetUser) {
+                sentRequests.push({
+                    id: Date.now(),
+                    toUser: currentTargetUser.name,
+                    toAvatar: currentTargetUser.avatar,
+                    skill: currentTargetUser.teaches,
+                    status: "Pending"
+                });
+            }
+
+            setTimeout(() => {
+                chatMessages.innerHTML += `
+                    <div class="flex justify-start">
+                        <div class="bg-slate-100 text-slate-800 p-3 rounded-2xl rounded-tl-none max-w-[80%] text-xs border border-slate-200">
+                            Thanks for your message! Proposal sent. I'll get back to you shortly.
+                        </div>
+                    </div>
+                `;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+        }
+
+        // Profile Tab Logic
+        function switchProfileTab(tabName) {
+            ['my-skills', 'requests', 'sent', 'settings'].forEach(t => {
+                const btn = document.getElementById(`pTab-${t}`);
+                const panel = document.getElementById(`pPanel-${t}`);
+                if (t === tabName) {
+                    btn.className = "pb-3 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition-all whitespace-nowrap flex items-center gap-2";
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = "pb-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all whitespace-nowrap flex items-center gap-2";
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function updateProfileDOM() {
+            if (!currentUser) return;
+
+            document.getElementById('profileUserAvatar').src = currentUser.avatar;
+            document.getElementById('profileUserName').innerText = currentUser.name;
+            document.getElementById('profileUserTagline').innerText = currentUser.tagline;
+            document.getElementById('profileUserBio').innerText = currentUser.bio;
+            document.getElementById('profileUserRating').innerText = currentUser.rating;
+            document.getElementById('profileUserSwapsDone').innerText = currentUser.swapsDone;
+
+            document.getElementById('editName').value = currentUser.name;
+            document.getElementById('editTagline').value = currentUser.tagline;
+            document.getElementById('editBio').value = currentUser.bio;
+
+            // Render My Skills
+            const mySkillsContainer = document.getElementById('userSkillsList');
+            const myPosts = initialSwaps.filter(s => s.userId === currentUser.id);
+
+            if (myPosts.length === 0) {
+                mySkillsContainer.innerHTML = `<p class="text-xs text-slate-400 col-span-2">You haven't listed any skills yet. Click 'Post New' above!</p>`;
+            } else {
+                mySkillsContainer.innerHTML = myPosts.map(p => `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
+                        <div>
+                            <span class="text-2xs font-bold uppercase text-indigo-600">${p.category}</span>
+                            <h4 class="font-bold text-slate-800 text-sm mt-0.5">${p.teaches}</h4>
+                            <p class="text-2xs text-slate-500">Wants: ${p.wants}</p>
+                        </div>
+                        <button onclick="deleteMySkill(${p.id})" class="text-slate-400 hover:text-rose-600 p-2 text-sm"><i class="fa-regular fa-trash-can"></i></button>
+                    </div>
+                `).join('');
+            }
+
+            // Render Received Requests
+            const reqContainer = document.getElementById('receivedRequestsList');
+            document.getElementById('navRequestBadge').innerText = swapRequests.length;
+            document.getElementById('profileReqBadge').innerText = swapRequests.length;
+
+            if (swapRequests.length === 0) {
+                reqContainer.innerHTML = `<p class="text-xs text-slate-400">No pending swap requests.</p>`;
+            } else {
+                reqContainer.innerHTML = swapRequests.map(r => `
+                    <div id="req-card-${r.id}" class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${r.fromAvatar}" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">${r.fromUser}</h4>
+                                <p class="text-xs text-slate-600">Offers <strong>${r.offeredSkill}</strong> for your <strong>${r.requestedSkill}</strong></p>
+                                <span class="text-2xs text-slate-400">${r.time}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="respondRequest(${r.id}, 'Accepted')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">Accept</button>
+                            <button onclick="respondRequest(${r.id}, 'Rejected')" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold">Reject</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Sent Requests
+            const sentContainer = document.getElementById('sentRequestsList');
+            if (sentRequests.length === 0) {
+                sentContainer.innerHTML = `<p class="text-xs text-slate-400">You haven't sent any swap proposals yet.</p>`;
+            } else {
+                sentContainer.innerHTML = sentRequests.map(s => `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-white flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="${s.toAvatar}" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">To: ${s.toUser}</h4>
+                                <p class="text-xs text-slate-600">Skill Requested: ${s.skill}</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-2xs font-bold bg-amber-100 text-amber-800">${s.status}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function deleteMySkill(id) {
+            initialSwaps = initialSwaps.filter(s => s.id !== id);
+            updateProfileDOM();
+            renderSkillCards();
+            showToast("Skill listing deleted");
+        }
+
+        function respondRequest(reqId, status) {
+            swapRequests = swapRequests.filter(r => r.id !== reqId);
+            updateProfileDOM();
+            showToast(`Swap request ${status}`);
+        }
+
+        function handleUpdateProfile(e) {
+            e.preventDefault();
+            currentUser.name = document.getElementById('editName').value;
+            currentUser.tagline = document.getElementById('editTagline').value;
+            currentUser.bio = document.getElementById('editBio').value;
+
+            updateUserStateUI();
+            updateProfileDOM();
+            showToast("Profile settings updated!");
+        }
+
+        // Notification Toast Helper
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.innerText = msg;
+            toastIcon.className = (type === "warning") ? "fa-solid fa-triangle-exclamation text-amber-400" : "fa-solid fa-circle-check text-emerald-400";
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            renderSkillCards();
+        };
+    </script>
+</body>
+</html>
